@@ -318,6 +318,8 @@ namespace ClassicUO.Game.UI.Gumps
             devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_tinkerer", "Tinkerer"), TinkererWindow.Show));
             devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_profiler", "Profiler"), MyraWindows.ProfilerWindow.Show));
             devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_loghistory", "Log History"), MyraWindows.LogHistoryWindow.Show));
+            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_virtualtable", "Virtual Table Test Bed"), MyraWindows.VirtualTableTestWindow.Show));
+            devSubmenu.Add(new ContextMenuItemEntry(TazLang.Get("topbargump_journalwindow", "Journal (Virtualized)"), MyraWindows.JournalWindow.Show));
             moreMenu.ContextMenu.Add(devSubmenu);
 
             startX += largeWidth + 1;

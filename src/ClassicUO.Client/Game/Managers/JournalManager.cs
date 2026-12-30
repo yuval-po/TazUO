@@ -15,6 +15,7 @@ namespace ClassicUO.Game.Managers
     {
         private StreamWriter _fileWriter;
         private bool _writerHasException;
+        private long _nextSequence;
 
         public static Deque<JournalEntry> Entries { get; } = new(Constants.MAX_JOURNAL_HISTORY_COUNT);
 
@@ -40,6 +41,7 @@ namespace ClassicUO.Game.Managers
 
             DateTime timeNow = DateTime.Now;
 
+            entry.Sequence = ++_nextSequence;
             entry.Text = text;
             entry.Font = font;
             entry.Hue = hue;
@@ -167,6 +169,13 @@ namespace ClassicUO.Game.Managers
 
     public class JournalEntry
     {
+        /// <summary>
+        /// Position in the journal's arrival order, from 1. Identity that survives recycling: at the
+        /// history cap <see cref="JournalManager.Add"/> refills the oldest entry rather than allocating,
+        /// so the object reference names a slot, not a message.
+        /// </summary>
+        public long Sequence;
+
         public byte Font;
         public ushort Hue;
 

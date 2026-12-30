@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Threading;
@@ -9,7 +9,16 @@ namespace ClassicUO.UnitTests.Fixtures;
 
 // ReSharper disable ClassNeverInstantiated.Global
 
-[CollectionDefinition(Name)]
+/// <summary>
+/// Serializes the tests that need the one thread <see cref="MainThreadQueue" /> treats as the main
+/// thread, and with it every manager singleton confined to it - among them
+/// <see cref="ClassicUO.Configuration.FeatureConfigs.ScreenDecorations.ScreenDecorations.Current" />.
+/// </summary>
+/// <remarks>
+/// Not parallelized: a collection only orders the classes inside it, and xUnit runs separate collections
+/// side by side - so without this, another collection could reach the same state at the same time.
+/// </remarks>
+[CollectionDefinition(Name, DisableParallelization = true)]
 public class MainThreadCollection : ICollectionFixture<MainThreadFixture>
 {
     public const string Name = "MainThread collection";

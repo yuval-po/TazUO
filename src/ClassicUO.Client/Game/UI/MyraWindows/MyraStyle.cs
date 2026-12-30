@@ -181,6 +181,13 @@ public static class MyraStyle
         cbStyle.ImageStyle.Image = new TextureRegion(ModernUIConstants.ModernUICheckBoxUnChecked);
         cbStyle.ImageStyle.Background = null;
 
+        TriStateCheckBoxStyle triStateStyle = Stylesheet.Current.TriStateCheckBoxStyle;
+        triStateStyle.UncheckedImage = cbStyle.ImageStyle.Image;
+        triStateStyle.CheckedImage = cbStyle.ImageStyle.PressedImage;
+        triStateStyle.OverImage = null;
+        triStateStyle.Background = null;
+        triStateStyle.OverBackground = null;
+
         ApplyRadioStyle();
 
         TextBoxStyle inputStyle = Stylesheet.Current.TextBoxStyle;
