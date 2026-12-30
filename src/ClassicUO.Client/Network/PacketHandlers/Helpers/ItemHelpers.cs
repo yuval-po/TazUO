@@ -19,12 +19,11 @@ internal static class ItemHelpers
         ushort x,
         ushort y,
         ushort hue,
-        uint containerSerial
+        uint containerSerial,
+        bool fromServerUpdate = true
     )
     {
-        if (Client.Game.UO.GameCursor.ItemHold.Serial == serial)
-            if (Client.Game.UO.GameCursor.ItemHold.Dropped)
-                Client.Game.UO.GameCursor.ItemHold.Clear();
+        ItemMoveManager.Instance.HandleItemAddedToContainer(serial, fromServerUpdate ? amount : (ushort)0);
 
         Entity container = world.Get(containerSerial);
 
@@ -35,6 +34,9 @@ internal static class ItemHelpers
             //container = world.GetOrCreateItem(containerSerial);
             return;
         }
+
+        if (!ItemMoveManager.Instance.IsHolding(serial))
+            world.ClearObjectToRemove(serial);
 
         Item item = world.Items.Get(serial);
 
@@ -92,18 +94,16 @@ internal static class ItemHelpers
         }
         else if (SerialHelper.IsItem(containerSerial))
         {
-            ItemDatabaseManager.Instance.AddOrUpdateItem(item, world);
+            item.UpdateDatabase();
 
-            Gump gump = UIManager.GetGump<BulletinBoardGump>(containerSerial);
-
-            if (gump != null)
+            if (BulletinBoardViews.Find(containerSerial) != null)
                 AsyncNetClient.Socket.Send_BulletinBoardRequestMessageSummary(
                     containerSerial,
                     serial
                 );
             else
             {
-                gump = UIManager.GetGump<SpellbookGump>(containerSerial);
+                Gump gump = UIManager.GetGump<SpellbookGump>(containerSerial);
 
                 if (gump == null)
                 {

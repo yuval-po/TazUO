@@ -31,28 +31,41 @@ public static class ObjectHelpers
         Item item = null;
         Entity obj;
 
-        bool itemHeld =
-            Client.Game.UO.GameCursor.ItemHold.Enabled
-            && Client.Game.UO.GameCursor.ItemHold.Serial == serial;
+        ItemMoveManager moveManager = ItemMoveManager.Instance;
+        bool itemHeld = moveManager.IsHolding(serial);
+        ushort updatedAmount = count == 0 ? (ushort)1 : count;
+
+        if (SerialHelper.IsItem(serial))
+        {
+            if (!itemHeld)
+            {
+                moveManager.ConfirmPlacement(serial);
+                world.ClearObjectToRemove(serial);
+            }
+
+            moveManager.ConfirmMergeTarget(serial, updatedAmount);
+        }
 
         if (itemHeld)
         {
-            if (SerialHelper.IsValid(Client.Game.UO.GameCursor.ItemHold.Container))
+            ItemHold itemHold = moveManager.Hold;
+
+            if (SerialHelper.IsValid(itemHold.Container))
             {
-                if (Client.Game.UO.GameCursor.ItemHold.Layer == 0)
+                if (itemHold.Layer == 0)
                     UIManager
-                        .GetGump<ContainerGump>(Client.Game.UO.GameCursor.ItemHold.Container)
+                        .GetGump<ContainerGump>(itemHold.Container)
                         ?.RequestUpdateContents();
                 else
                 {
-                    UIManager.GetGump<PaperDollGump>(Client.Game.UO.GameCursor.ItemHold.Container)
+                    UIManager.GetGump<PaperDollGump>(itemHold.Container)
                         ?.RequestUpdateContents();
-                    UIManager.GetGump<ModernPaperdoll>(Client.Game.UO.GameCursor.ItemHold.Container)
+                    UIManager.GetGump<ModernPaperdoll>(itemHold.Container)
                         ?.RequestUpdateContents();
                 }
             }
 
-            Client.Game.UO.GameCursor.ItemHold.UpdatedInWorld = true;
+            moveManager.MarkHoldUpdatedInWorld();
         }
 
         bool created = false;
@@ -67,6 +80,9 @@ public static class ObjectHelpers
                 return;
 
             obj = mobile;
+
+            if (serial != world.Player)
+                world.BoatMovingManager.ToPositionOnScreen(serial, ref x, ref y, ref z);
 
             if (created)
             {
@@ -98,7 +114,7 @@ public static class ObjectHelpers
                 && (direction & Direction.Up) == mobile.Direction
                 && ((direction & Direction.Running) != 0) == mobile.IsRunning
                 && mobile.Graphic == ((graphic + graphic_inc) & 0x3FFF)
-                && mobile.Hue == GetFixedHue(hue)
+                && mobile.Hue == Entity.GetFixedHue(hue)
                 && mobile.Flags == flagss
             )
                 return;
@@ -136,7 +152,7 @@ public static class ObjectHelpers
                     && item.IsDamageable == (type == 3)
                     && item.LightID == (byte)direction
                     && (graphic != 0x2006 || item.Layer == (Layer)direction)
-                    && item.Hue == GetFixedHue(hue)
+                    && item.Hue == Entity.GetFixedHue(hue)
                     && item.Amount == (count == 0 ? 1 : count)
                     && item.Flags == flagss
                     && item.Direction == direction
@@ -204,7 +220,7 @@ public static class ObjectHelpers
                 EventSink.InvokeOnItemUpdated(item);
 
             // Update item database
-            ItemDatabaseManager.Instance.AddOrUpdateItem(item, world);
+            item.UpdateDatabase();
         }
         else
         {
@@ -273,16 +289,8 @@ public static class ObjectHelpers
         }
         else
         {
-            if (
-                Client.Game.UO.GameCursor.ItemHold.Serial == serial
-                && Client.Game.UO.GameCursor.ItemHold.Dropped
-            )
-            {
-                // we want maintain the item data due to the denymoveitem packet
-                //ItemHold.Clear();
-                Client.Game.UO.GameCursor.ItemHold.Enabled = false;
-                Client.Game.UO.GameCursor.ItemHold.Dropped = false;
-            }
+            // We keep the item hold data for a denied move, but a world update resolves the drop.
+            moveManager.CompleteDroppedHold(serial);
 
             if (item.OnGround)
             {
@@ -300,29 +308,4 @@ public static class ObjectHelpers
         }
     }
 
-    /// <summary>
-    /// Mirrors <see cref="Entity.FixHue"/> so the dedup checks can predict the post-processing hue
-    /// without mutating state. Conservative for script-highlighted entities: an active highlight
-    /// keeps its own hue, which never matches here, so those skip dedup.
-    /// </summary>
-    private static ushort GetFixedHue(ushort hue)
-    {
-        ushort fixedColor = (ushort)(hue & 0x3FFF);
-
-        if (fixedColor != 0)
-        {
-            if (fixedColor >= 0x0BB8)
-            {
-                fixedColor = 1;
-            }
-
-            fixedColor |= (ushort)(hue & 0xC000);
-        }
-        else
-        {
-            fixedColor = (ushort)(hue & 0x8000);
-        }
-
-        return fixedColor;
-    }
 }

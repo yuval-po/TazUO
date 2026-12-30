@@ -14,7 +14,7 @@ All methods, properties, enums, etc need to pre prefaced with `API.` for example
 :::
 
 
-*This was generated on `12/17/26`.*
+*This was generated on `12/27/26`.*
 
 ## Properties
 ### `Events`
@@ -2567,7 +2567,7 @@ API.ReplyGump(1, 0x555, [100], [(0, "text input")])
 | `switches` | `IEnumerable<int>` | ✅ Yes | Optional for some gump responses |
 | `entries` | `IEnumerable<object>` | ✅ Yes | Optional list of (index, text) tuples for text entry fields |
 
-**Return Type:** `bool` - True if gump was found, false if not
+**Return Type:** `bool` - True if gump was found and the reply was sent, false otherwise
 
 ---
 
@@ -2693,6 +2693,27 @@ if gump:
 Gets all currently open server-side gumps.
 
 **Return Type:** `IList<IGui>` - A list containing all open server gumps, or null if none are open
+
+---
+
+### GetClientGumps
+`(typeFilter)`
+Gets all currently open client-side gumps.
+
+**Example:**
+
+```py
+for gump in API.GetClientGumps("WorldMap"):
+  API.SysMsg(f"{gump.X}, {gump.Y}")
+```
+
+**Parameters:**
+
+| Name | Type | Optional | Description |
+| --- | --- | --- | --- |
+| `typeFilter` | `string` | ✅ Yes | Optional case-insensitive partial match against the gump's type name |
+
+**Return Type:** `IList<ApiUiBaseGump>` - A list of wrapped client gumps matching the filter
 
 ---
 
@@ -3532,310 +3553,6 @@ Note that members may not always have an associated Mobile.
 Gets the party leader's serial, or 0 if not in a party.
 
 **Return Type:** `uint`
-
----
-
-### CreateGump
-`(acceptMouseInput, canMove, keepOpen)`
-Use API.Gumps.CreateGump instead
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `acceptMouseInput` | `bool` | ✅ Yes |  |
-| `canMove` | `bool` | ✅ Yes |  |
-| `keepOpen` | `bool` | ✅ Yes |  |
-
-**Return Type:** `ApiUiBaseGump`
-
----
-
-### AddGump
-`(g)`
-Use API.Gumps.AddGump instead
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `g` | `object` | ❌ No |  |
-
-**Return Type:** `void` *(Does not return anything)*
-
----
-
-### CreateGumpCheckbox
-`(text, hue, isChecked)`
-Use API.Gumps.CreateGumpCheckbox instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | ✅ Yes |  |
-| `hue` | `ushort` | ✅ Yes |  |
-| `isChecked` | `bool` | ✅ Yes |  |
-
-**Return Type:** `ApiUiCheckbox`
-
----
-
-### CreateGumpLabel
-`(text, hue)`
-Use API.Gumps.CreateGumpLabel instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | ❌ No |  |
-| `hue` | `ushort` | ✅ Yes |  |
-
-**Return Type:** `ApiUiLabel`
-
----
-
-### CreateGumpColorBox
-`(opacity, color)`
-Use API.Gumps.CreateGumpColorBox instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `opacity` | `float` | ✅ Yes |  |
-| `color` | `string` | ✅ Yes |  |
-
-**Return Type:** `ApiUiAlphaBlendControl`
-
----
-
-### CreateGumpItemPic
-`(graphic, width, height)`
-Use API.Gumps.CreateGumpItemPic instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `graphic` | `uint` | ❌ No |  |
-| `width` | `int` | ❌ No |  |
-| `height` | `int` | ❌ No |  |
-
-**Return Type:** `ApiUiResizableStaticPic`
-
----
-
-### CreateGumpButton
-`(text, hue, normal, pressed, hover)`
-Use API.Gumps.CreateGumpButton instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | ✅ Yes |  |
-| `hue` | `ushort` | ✅ Yes |  |
-| `normal` | `ushort` | ✅ Yes |  |
-| `pressed` | `ushort` | ✅ Yes |  |
-| `hover` | `ushort` | ✅ Yes |  |
-
-**Return Type:** `ApiUiButton`
-
----
-
-### CreateSimpleButton
-`(text, width, height)`
-Use API.Gumps.CreateSimpleButton instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | ❌ No |  |
-| `width` | `int` | ❌ No |  |
-| `height` | `int` | ❌ No |  |
-
-**Return Type:** `ApiUiNiceButton`
-
----
-
-### CreateGumpRadioButton
-`(text, group, inactive, active, hue, isChecked)`
-Use API.Gumps.CreateGumpRadioButton instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | ✅ Yes |  |
-| `group` | `int` | ✅ Yes |  |
-| `inactive` | `ushort` | ✅ Yes |  |
-| `active` | `ushort` | ✅ Yes |  |
-| `hue` | `ushort` | ✅ Yes |  |
-| `isChecked` | `bool` | ✅ Yes |  |
-
-**Return Type:** `ApiUiRadioButton`
-
----
-
-### CreateGumpTextBox
-`(text, width, height, multiline, fontSize)`
-Use API.Gumps.CreateGumpTextBox instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | ✅ Yes |  |
-| `width` | `int` | ✅ Yes |  |
-| `height` | `int` | ✅ Yes |  |
-| `multiline` | `bool` | ✅ Yes |  |
-| `fontSize` | `float` | ✅ Yes |  |
-
-**Return Type:** `ApiUiTtfTextInputField`
-
----
-
-### CreateGumpTTFLabel
-`(text, size, color, font, aligned, maxWidth, applyStroke)`
-Use API.Gumps.CreateGumpTTFLabel instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `text` | `string` | ❌ No |  |
-| `size` | `float` | ❌ No |  |
-| `color` | `string` | ✅ Yes |  |
-| `font` | `string` | ✅ Yes |  |
-| `aligned` | `string` | ✅ Yes |  |
-| `maxWidth` | `int` | ✅ Yes |  |
-| `applyStroke` | `bool` | ✅ Yes |  |
-
-**Return Type:** `ApiUiTextBox`
-
----
-
-### CreateGumpSimpleProgressBar
-`(width, height, backgroundColor, foregroundColor, value, max)`
-Use API.Gumps.CreateGumpSimpleProgressBar instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `width` | `int` | ❌ No |  |
-| `height` | `int` | ❌ No |  |
-| `backgroundColor` | `string` | ✅ Yes |  |
-| `foregroundColor` | `string` | ✅ Yes |  |
-| `value` | `int` | ✅ Yes |  |
-| `max` | `int` | ✅ Yes |  |
-
-**Return Type:** `ApiUiSimpleProgressBar`
-
----
-
-### CreateGumpScrollArea
-`(x, y, width, height)`
-Use API.Gumps.CreateGumpScrollArea instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `x` | `int` | ❌ No |  |
-| `y` | `int` | ❌ No |  |
-| `width` | `int` | ❌ No |  |
-| `height` | `int` | ❌ No |  |
-
-**Return Type:** `ApiUiScrollArea`
-
----
-
-### CreateGumpPic
-`(graphic, x, y, hue)`
-Use API.Gumps.CreateGumpPic instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `graphic` | `ushort` | ❌ No |  |
-| `x` | `int` | ✅ Yes |  |
-| `y` | `int` | ✅ Yes |  |
-| `hue` | `ushort` | ✅ Yes |  |
-
-**Return Type:** `ApiUiGumpPic`
-
----
-
-### CreateDropDown
-`(width, items, selectedIndex)`
-Use API.Gumps.CreateDropDown instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `width` | `int` | ❌ No |  |
-| `items` | `IList<string>` | ❌ No |  |
-| `selectedIndex` | `int` | ✅ Yes |  |
-
-**Return Type:** `ApiUiControlDropDown`
-
----
-
-### CreateModernGump
-`(x, y, width, height, resizable, minWidth, minHeight, onResized)`
-Use API.Gumps.CreateModernGump instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `x` | `int` | ❌ No |  |
-| `y` | `int` | ❌ No |  |
-| `width` | `int` | ❌ No |  |
-| `height` | `int` | ❌ No |  |
-| `resizable` | `bool` | ✅ Yes |  |
-| `minWidth` | `int` | ✅ Yes |  |
-| `minHeight` | `int` | ✅ Yes |  |
-| `onResized` | `object` | ✅ Yes |  |
-
-**Return Type:** `ApiUiNineSliceGump`
-
----
-
-### AddControlOnClick
-`(control, onClick, leftOnly)`
-Use API.Gumps.AddControlOnClick instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `control` | `object` | ❌ No |  |
-| `onClick` | `object` | ❌ No |  |
-| `leftOnly` | `bool` | ✅ Yes |  |
-
-**Return Type:** `object`
-
----
-
-### AddControlOnDisposed
-`(control, onDispose)`
-Use API.Gumps.AddControlOnDisposed instead.
-
-**Parameters:**
-
-| Name | Type | Optional | Description |
-| --- | --- | --- | --- |
-| `control` | `ApiUiBaseControl` | ❌ No |  |
-| `onDispose` | `object` | ❌ No |  |
-
-**Return Type:** `ApiUiBaseControl`
 
 ---
 

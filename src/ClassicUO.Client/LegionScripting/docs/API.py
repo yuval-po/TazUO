@@ -524,6 +524,13 @@ class ApiUiBaseGump(ApiUiBaseControl, IApiGump):
     LayerOrder = None
     Gump: ApiUiBaseGump = None
 
+    def GetGumpType(self) -> "str":
+        """
+        Gets the runtime type name of the underlying gump, e.g. "WorldMapGump".
+        Used in python API
+        """
+        pass
+
     def SetInScreen(self) -> None:
         """
         Ensures the gump is fully visible within the screen boundaries.
@@ -3341,6 +3348,19 @@ def GetAllGumps() -> "list[Any]":
     """
     pass
 
+def GetClientGumps(typeFilter: "str" = None) -> "list[ApiUiBaseGump]":
+    """
+    Gets all currently open client-side gumps.
+    
+    **Example:**
+    
+    ```py
+    for gump in API.GetClientGumps("WorldMap"):
+      API.SysMsg(f"{gump.X}, {gump.Y}")
+    ```
+    """
+    pass
+
 def WaitForGump(ID: "int" = 1337, delay: "float" = 5) -> "bool":
     """
     Wait for a server-side gump.
@@ -3898,114 +3918,6 @@ def GetPartyMemberSerials() -> "list[int]":
 def GetPartyLeader() -> "int":
     """
     Gets the party leader's serial, or 0 if not in a party.
-    """
-    pass
-
-def CreateGump(acceptMouseInput: "bool" = True, canMove: "bool" = True, keepOpen: "bool" = False) -> "ApiUiBaseGump":
-    """
-    Use API.Gumps.CreateGump instead
-    """
-    pass
-
-def AddGump(g: "Any") -> None:
-    """
-    Use API.Gumps.AddGump instead
-    """
-    pass
-
-def CreateGumpCheckbox(text: "str" = "", hue: "int" = 0, isChecked: "bool" = False) -> "ApiUiCheckbox":
-    """
-    Use API.Gumps.CreateGumpCheckbox instead.
-    """
-    pass
-
-def CreateGumpLabel(text: "str", hue: "int" = 996) -> "ApiUiLabel":
-    """
-    Use API.Gumps.CreateGumpLabel instead.
-    """
-    pass
-
-def CreateGumpColorBox(opacity: "float" = 0.7, color: "str" = "#000000") -> "ApiUiAlphaBlendControl":
-    """
-    Use API.Gumps.CreateGumpColorBox instead.
-    """
-    pass
-
-def CreateGumpItemPic(graphic: "int", width: "int", height: "int") -> "ApiUiResizableStaticPic":
-    """
-    Use API.Gumps.CreateGumpItemPic instead.
-    """
-    pass
-
-def CreateGumpButton(text: "str" = "", hue: "int" = 996, normal: "int" = 0x00EF, pressed: "int" = 0x00F0, hover: "int" = 0x00EE) -> "ApiUiButton":
-    """
-    Use API.Gumps.CreateGumpButton instead.
-    """
-    pass
-
-def CreateSimpleButton(text: "str", width: "int", height: "int") -> "ApiUiNiceButton":
-    """
-    Use API.Gumps.CreateSimpleButton instead.
-    """
-    pass
-
-def CreateGumpRadioButton(text: "str" = "", group: "int" = 0, inactive: "int" = 0x00D0, active: "int" = 0x00D1, hue: "int" = 0xFFFF, isChecked: "bool" = False) -> "ApiUiRadioButton":
-    """
-    Use API.Gumps.CreateGumpRadioButton instead.
-    """
-    pass
-
-def CreateGumpTextBox(text: "str" = "", width: "int" = 200, height: "int" = 30, multiline: "bool" = False, fontSize: "float" = 20) -> "ApiUiTtfTextInputField":
-    """
-    Use API.Gumps.CreateGumpTextBox instead.
-    """
-    pass
-
-def CreateGumpTTFLabel(text: "str", size: "float", color: "str" = "#FFFFFF", font: "str" = TrueTypeLoader.EMBEDDED_FONT, aligned: "str" = "left", maxWidth: "int" = 0, applyStroke: "bool" = False) -> "ApiUiTextBox":
-    """
-    Use API.Gumps.CreateGumpTTFLabel instead.
-    """
-    pass
-
-def CreateGumpSimpleProgressBar(width: "int", height: "int", backgroundColor: "str" = "#616161", foregroundColor: "str" = "#212121", value: "int" = 100, max: "int" = 100) -> "ApiUiSimpleProgressBar":
-    """
-    Use API.Gumps.CreateGumpSimpleProgressBar instead.
-    """
-    pass
-
-def CreateGumpScrollArea(x: "int", y: "int", width: "int", height: "int") -> "ApiUiScrollArea":
-    """
-    Use API.Gumps.CreateGumpScrollArea instead.
-    """
-    pass
-
-def CreateGumpPic(graphic: "int", x: "int" = 0, y: "int" = 0, hue: "int" = 0) -> "ApiUiGumpPic":
-    """
-    Use API.Gumps.CreateGumpPic instead.
-    """
-    pass
-
-def CreateDropDown(width: "int", items: "list[str]", selectedIndex: "int" = 0) -> "ApiUiControlDropDown":
-    """
-    Use API.Gumps.CreateDropDown instead.
-    """
-    pass
-
-def CreateModernGump(x: "int", y: "int", width: "int", height: "int", resizable: "bool" = True, minWidth: "int" = 50, minHeight: "int" = 50, onResized: "Any" = None) -> "ApiUiNineSliceGump":
-    """
-    Use API.Gumps.CreateModernGump instead.
-    """
-    pass
-
-def AddControlOnClick(control: "Any", onClick: "Any", leftOnly: "bool" = True) -> "Any":
-    """
-    Use API.Gumps.AddControlOnClick instead.
-    """
-    pass
-
-def AddControlOnDisposed(control: "ApiUiBaseControl", onDispose: "Any") -> "ApiUiBaseControl":
-    """
-    Use API.Gumps.AddControlOnDisposed instead.
     """
     pass
 

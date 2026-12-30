@@ -80,7 +80,7 @@ namespace ClassicUO.Game
         {
             _world = world;
             _tooltip = new Tooltip(world);
-            _debugHover = new DebugHoverTooltip(world);
+            _debugHover = new DebugHoverTooltip();
             _aura = new Aura(30);
 
             for (int i = 0; i < 2; i++)
@@ -128,7 +128,7 @@ namespace ClassicUO.Game
         public bool AllowDrawSDLCursor { get; set; } = true;
         public bool IsVisible { get; set; } = true;
 
-        public ItemHold ItemHold { get; } = new ItemHold();
+        public ItemHold ItemHold => ItemMoveManager.Instance.Hold;
 
         private ushort GetDraggingItemGraphic()
         {
@@ -404,7 +404,7 @@ namespace ClassicUO.Game
                 _temp.Clear();
             }
 
-            if (ItemHold.Enabled && !ItemHold.Dropped)
+            if (ItemHold.Enabled && !ItemMoveManager.Instance.IsHoldDropped)
             {
                 float scale = Client.Game.RenderScale;
 

@@ -4,6 +4,7 @@ using ClassicUO.Assets;
 using ClassicUO.Utility;
 using ClassicUO.Utility.Logging;
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace ClassicUO.Game.Managers
@@ -22,8 +23,20 @@ namespace ClassicUO.Game.Managers
         private static ushort[] _winterGraphic;
         private static ushort[] _desolationGraphic;
 
+        // Seasonal graphics resolve through custom mappings, code tables and art validation. Cache the
+        // effective result per season so creating or redrawing a static is an array lookup.
+        private static ushort[] _springSeasonalGraphic;
+        private static ushort[] _summerSeasonalGraphic;
+        private static ushort[] _fallSeasonalGraphic;
+        private static ushort[] _winterSeasonalGraphic;
+        private static ushort[] _desolationSeasonalGraphic;
+
+        private const ushort SeasonalGraphicUnresolved = ushort.MaxValue;
+
         private static readonly string _seasonsFilePath = Path.Combine(CUOEnviroment.ExecutablePath, "Data", "Client");
         private static readonly string _seasonsFile = Path.Combine(_seasonsFilePath, "seasons.txt");
+        private static readonly Dictionary<(Season Season, ushort Graphic), ushort> _shippedStaticDefaults = BuildShippedStaticDefaults();
+        private static readonly HashSet<(Season Season, ushort Graphic)> _customStaticMappings = new();
 
         static SeasonManager()
         {
@@ -43,6 +56,13 @@ namespace ClassicUO.Game.Managers
             _fallGraphic = new ushort[ArtLoader.MAX_STATIC_DATA_INDEX_COUNT];
             _winterGraphic = new ushort[ArtLoader.MAX_STATIC_DATA_INDEX_COUNT];
             _desolationGraphic = new ushort[ArtLoader.MAX_STATIC_DATA_INDEX_COUNT];
+
+            _springSeasonalGraphic = CreateSeasonalCache();
+            _summerSeasonalGraphic = CreateSeasonalCache();
+            _fallSeasonalGraphic = CreateSeasonalCache();
+            _winterSeasonalGraphic = CreateSeasonalCache();
+            _desolationSeasonalGraphic = CreateSeasonalCache();
+            _customStaticMappings.Clear();
 
             // The season arrays above are fully initialized before we touch the disk, so any
             // failure here still leaves the manager usable (season graphics fall back to their
@@ -74,92 +94,82 @@ namespace ClassicUO.Game.Managers
             {
                 while (!reader.EndOfStream)
                 {
-                    string line = reader.ReadLine();
-
-                    if (string.IsNullOrEmpty(line) || line.StartsWith("#") || line.StartsWith("//"))
+                    if (ParseSeasonLine(reader.ReadLine()) is not { } entry)
                     {
                         continue;
                     }
 
-                    string[] seasonLine = line.Split(',');
-
-                    if (seasonLine.Length < 4)
+                    if (entry.IsStatic)
                     {
-                        continue;
+                        ushort shipped = _shippedStaticDefaults.GetValueOrDefault((entry.Season, entry.Original));
+                        if (entry.Replace != shipped)
+                        {
+                            _customStaticMappings.Add((entry.Season, entry.Original));
+                        }
                     }
 
-                    ushort orig = seasonLine[2].StartsWith("0x", StringComparison.InvariantCultureIgnoreCase) ?
-                        Convert.ToUInt16(seasonLine[2], 16) :
-                        Convert.ToUInt16(seasonLine[2]);
-
-                    ushort replace = seasonLine[3].StartsWith("0x", StringComparison.InvariantCultureIgnoreCase) ?
-                        Convert.ToUInt16(seasonLine[3], 16) :
-                        Convert.ToUInt16(seasonLine[3]);
-
-                    bool isStatic = seasonLine[1].StartsWith("static", StringComparison.InvariantCultureIgnoreCase);
-
-                    switch (seasonLine[0].ToLower())
+                    switch (entry.Season)
                     {
-                        case "spring":
+                        case Season.Spring:
 
-                            if (isStatic)
+                            if (entry.IsStatic)
                             {
-                                _springGraphic[orig] = replace;
+                                _springGraphic[entry.Original] = entry.Replace;
                             }
                             else
                             {
-                                _springLandTile[orig] = replace;
+                                _springLandTile[entry.Original] = entry.Replace;
                             }
 
                             break;
 
-                        case "summer":
+                        case Season.Summer:
 
-                            if (isStatic)
+                            if (entry.IsStatic)
                             {
-                                _summerGraphic[orig] = replace;
+                                _summerGraphic[entry.Original] = entry.Replace;
                             }
                             else
                             {
-                                _summerLandTile[orig] = replace;
+                                _summerLandTile[entry.Original] = entry.Replace;
                             }
 
                             break;
 
-                        case "fall":
+                        case Season.Fall:
 
-                            if (isStatic)
+                            if (entry.IsStatic)
                             {
-                                _fallGraphic[orig] = replace;
+                                _fallGraphic[entry.Original] = entry.Replace;
                             }
                             else
                             {
-                                _fallLandTile[orig] = replace;
+                                _fallLandTile[entry.Original] = entry.Replace;
                             }
 
                             break;
 
-                        case "winter":
+                        case Season.Winter:
 
-                            if (isStatic)
+                            if (entry.IsStatic)
                             {
-                                _winterGraphic[orig] = replace;
+                                _winterGraphic[entry.Original] = entry.Replace;
                             }
                             else
                             {
-                                _winterLandTile[orig] = replace;
+                                _winterLandTile[entry.Original] = entry.Replace;
                             }
 
                             break;
 
-                        case "desolation":
-                            if (isStatic)
+                        case Season.Desolation:
+                            if (entry.IsStatic)
                             {
-                                _desolationGraphic[orig] = replace;
+                                _desolationGraphic[entry.Original] = entry.Replace;
                             }
                             else
                             {
-                                _desolationLandTile[orig] = replace;
+                                _desolationLandTile[entry.Original] = entry.Replace;
                             }
 
                             break;
@@ -168,7 +178,163 @@ namespace ClassicUO.Game.Managers
             }
         }
 
-        public static ushort GetSeasonGraphic(Season season, ushort graphic)
+        private static (Season Season, bool IsStatic, ushort Original, ushort Replace)? ParseSeasonLine(string line)
+        {
+            if (string.IsNullOrEmpty(line) || line.StartsWith("#") || line.StartsWith("//"))
+            {
+                return null;
+            }
+
+            string[] seasonLine = line.Split(',');
+
+            if (seasonLine.Length < 4)
+            {
+                return null;
+            }
+
+            Season season;
+
+            switch (seasonLine[0].ToLower())
+            {
+                case "spring": season = Season.Spring; break;
+                case "summer": season = Season.Summer; break;
+                case "fall": season = Season.Fall; break;
+                case "winter": season = Season.Winter; break;
+                case "desolation": season = Season.Desolation; break;
+                default: return null;
+            }
+
+            ushort orig = seasonLine[2].StartsWith("0x", StringComparison.InvariantCultureIgnoreCase) ?
+                Convert.ToUInt16(seasonLine[2], 16) :
+                Convert.ToUInt16(seasonLine[2]);
+
+            ushort replace = seasonLine[3].StartsWith("0x", StringComparison.InvariantCultureIgnoreCase) ?
+                Convert.ToUInt16(seasonLine[3], 16) :
+                Convert.ToUInt16(seasonLine[3]);
+
+            bool isStatic = seasonLine[1].StartsWith("static", StringComparison.InvariantCultureIgnoreCase);
+
+            return (season, isStatic, orig, replace);
+        }
+
+        private static Dictionary<(Season Season, ushort Graphic), ushort> BuildShippedStaticDefaults()
+        {
+            var defaults = new Dictionary<(Season Season, ushort Graphic), ushort>();
+
+            using (var writer = new StringWriter())
+            {
+                WriteDefaultSeasons(writer);
+
+                using (var reader = new StringReader(writer.ToString()))
+                {
+                    while (reader.ReadLine() is { } line)
+                    {
+                        if (ParseSeasonLine(line) is { } entry && entry.IsStatic)
+                        {
+                            defaults[(entry.Season, entry.Original)] = entry.Replace;
+                        }
+                    }
+                }
+            }
+
+            return defaults;
+        }
+
+        public static ushort GetSeasonGraphic(Season season, ushort graphic, bool seasonalGraphics)
+        {
+            ushort normal = GetDefaultGraphic(season, graphic);
+            if (!seasonalGraphics)
+            {
+                return normal;
+            }
+
+            ushort[] cache = GetSeasonalCache(season);
+            if (cache == null)
+            {
+                return ResolveSeasonalGraphic(season, graphic, normal);
+            }
+
+            ushort cached = cache[graphic];
+            if (cached != SeasonalGraphicUnresolved)
+            {
+                return cached;
+            }
+
+            ushort resolved = ResolveSeasonalGraphic(season, graphic, normal);
+            cache[graphic] = resolved;
+            return resolved;
+        }
+
+        private static ushort ResolveSeasonalGraphic(Season season, ushort graphic, ushort normal)
+        {
+            ushort alternate = GetSeasonalVariant(season, graphic, normal);
+            if (alternate == normal || alternate == graphic)
+            {
+                return alternate;
+            }
+
+            // Older installations may lack the alternate art. Keep the original tree
+            // when a bramble would make an impassable tile look walkable.
+            var files = Client.Game.UO.FileManager;
+            var tiles = files.TileData.StaticData;
+            if (tiles == null || graphic >= tiles.Length || alternate >= tiles.Length ||
+                tiles[alternate].IsImpassable != tiles[graphic].IsImpassable ||
+                files.Arts.File == null ||
+                files.Arts.File.GetValidRefEntry(ArtLoader.MAX_LAND_DATA_INDEX_COUNT + alternate).Length <= 0)
+            {
+                return graphic == 0x0C9E ? graphic : normal;
+            }
+
+            return alternate;
+        }
+
+        private static ushort[] CreateSeasonalCache()
+        {
+            var cache = new ushort[ArtLoader.MAX_STATIC_DATA_INDEX_COUNT];
+            Array.Fill(cache, SeasonalGraphicUnresolved);
+            return cache;
+        }
+
+        private static ushort[] GetSeasonalCache(Season season)
+        {
+            switch (season)
+            {
+                case Season.Spring: return _springSeasonalGraphic;
+                case Season.Summer: return _summerSeasonalGraphic;
+                case Season.Fall: return _fallSeasonalGraphic;
+                case Season.Winter: return _winterSeasonalGraphic;
+                case Season.Desolation: return _desolationSeasonalGraphic;
+            }
+
+            return null;
+        }
+
+        internal static ushort GetSeasonalVariant(Season season, ushort graphic, ushort normal)
+        {
+            if (_customStaticMappings.Contains((season, graphic)))
+            {
+                return normal;
+            }
+
+            if (season == Season.Fall)
+            {
+                // Keep saplings and avoid overwriting custom O'hii replacements.
+                if ((graphic, normal) is (0x0CE9, 0x0D3F) or (0x0CEA, 0x0D40))
+                {
+                    return graphic;
+                }
+
+                if (graphic == 0x0C9E && normal != 0x0D3F)
+                {
+                    return normal;
+                }
+            }
+
+            ushort variant = NewLegacySeason.GetGraphic(season, graphic);
+            return variant == 0 ? normal : variant;
+        }
+
+        private static ushort GetDefaultGraphic(Season season, ushort graphic)
         {
             switch (season)
             {
@@ -208,6 +374,13 @@ namespace ClassicUO.Game.Managers
             FileSystemHelper.CreateFolderIfNotExists(_seasonsFilePath);
 
             using (var writer = new StreamWriter(_seasonsFile))
+            {
+                WriteDefaultSeasons(writer);
+            }
+        }
+
+        private static void WriteDefaultSeasons(TextWriter writer)
+        {
             {
                 writer.WriteLine("spring,static,0x0CA7,0x0C84");
                 writer.WriteLine("spring,static,0x0CAC,0x0C46");

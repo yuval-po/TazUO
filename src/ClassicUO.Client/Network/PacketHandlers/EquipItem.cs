@@ -16,6 +16,9 @@ internal static class EquipItem
 
         uint serial = p.ReadUInt32BE();
 
+        ItemMoveManager.Instance.HandleEquipConfirmed(serial);
+        world.ClearObjectToRemove(serial);
+
         Item item = world.GetOrCreateItem(serial);
 
         if (item.Graphic != 0 && item.Layer != Layer.Backpack)
@@ -39,9 +42,6 @@ internal static class EquipItem
         Entity entity = world.Get(item.Container);
 
         entity?.PushToBack(item);
-
-        if (item.Layer == Layer.Mount && entity is Mobile mob)
-            mob.Mount = item;
 
         if (item.Layer >= Layer.ShopBuyRestock && item.Layer <= Layer.ShopSell)
         {

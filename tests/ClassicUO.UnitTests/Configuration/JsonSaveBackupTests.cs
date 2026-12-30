@@ -14,7 +14,7 @@ namespace ClassicUO.UnitTests.Configuration;
 /// Covers the rotating backups <see cref="JsonSave{T}"/> keeps: how far down a version travels before
 /// it is dropped, and how far the load walks to answer for a file it cannot read.
 /// </summary>
-[Collection(CorruptFileReportCollection.Name)]
+[Collection(MainThreadCollection.Name)]
 public class JsonSaveBackupTests : IDisposable
 {
     private readonly string _directory = Path.Combine(Path.GetTempPath(), $"json-save-backup-tests-{Guid.NewGuid():N}");
@@ -57,6 +57,22 @@ public class JsonSaveBackupTests : IDisposable
 
         retained.Should().HaveCount(5);
         retained.Should().NotContain(text => text.Contains("v1"));
+    }
+
+    [Fact]
+    public void Saving_Unchanged_Content_Does_Not_Keep_Shifting_Backups()
+    {
+        MigratingSave save = MigratingSave.LoadFromPath(FilePath);
+
+        save.Salutation = "same";
+        save.Save();
+        save.Salutation = "same";
+        save.Save();
+        save.Salutation = "same";
+        save.Save();
+
+        File.ReadAllText(BackupPath(1)).Should().Contain("same");
+        File.Exists(BackupPath(3)).Should().BeFalse();
     }
 
     [Fact]

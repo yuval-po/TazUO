@@ -3,6 +3,70 @@ All notable changes to TazUO will be recorded here.
 
 ---
 
+## 12/27/26
+* ***Feature:*** Obsolete top-level Legion gump API methods have been removed, and scripts still using them are offered an automatic conversion to `API.Gumps.*` when played - [P.R 1352](https://github.com/PlayTazUO/TazUO/pull/1352) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Saved health bars now show their heal/cure buttons again once the mobile loads, instead of staying without them after logging in
+* ***Fix:*** Fresh global tooltip override settings now start with the default resist and weapon damage rules, with resist rules applying to body-layer items
+* ***Feature:*** Containers can now be kept open when you move out of range with a new `Keep containers open when out of range` option in Options > Containers > General - [P.R 1350](https://github.com/PlayTazUO/TazUO/pull/1350) ([bittiez](https://github.com/bittiez))
+* ***Feature:*** Container close distance is now configurable per server with the new `Container close distance` slider in Options > Containers > General - [P.R 1354](https://github.com/PlayTazUO/TazUO/pull/1354) ([bittiez](https://github.com/bittiez))
+
+## 12/26/26
+* ***Fix:*** Items moved by scripts no longer disappear from their new container until it is reopened when the server confirms the move before the next frame update - [P.R 1349](https://github.com/PlayTazUO/TazUO/pull/1349) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Rejected item moves no longer restore ghost items into old containers after a stack merge or a move that was already confirmed - [P.R 1348](https://github.com/PlayTazUO/TazUO/pull/1348) ([bittiez](https://github.com/bittiez))
+* ***Misc:*** Improved performance of `0x20` player updates by skipping redundant tile, event, ability, weather, and gump work when the player state is unchanged
+* ***Fix:*** Ranged gumps (containers, trading, paperdolls, maps, spellbooks) now close again when their entity is gone or out of range
+* ***Misc:*** Improved performance of repeated `0x6D` play-music packets by skipping settings, filter, and music lookups when the requested track is already active - [P.R 1342](https://github.com/PlayTazUO/TazUO/pull/1342) ([bittiez](https://github.com/bittiez))
+
+## 12/25/26
+* ***Feature:*** Profile-backed options now have an `...` menu to apply the current value to your other characters on the same account or server, all profiles, or the default profile for new characters; each target's other settings are preserved, and profiles open in another client are skipped as in use - [P.R 1340](https://github.com/PlayTazUO/TazUO/pull/1340) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Moving your own character off a sailing ship with smooth boat movement on (such as recalling, gating, or being moved by staff) no longer leaves you shown on deck or pulls you back to your old deck spot - [P.R 1339](https://github.com/PlayTazUO/TazUO/pull/1339) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Item drag-and-drop no longer leaves items stuck on the server cursor when a late accept/reject packet arrives after the next item is picked up, when queued item moves are enabled, or when an item is picked up through the scripting API
+
+## 12/24/26
+* ***Feature:*** Long EnhancedMap chat messages now wrap in the input box instead of scrolling horizontally, and the input grows up to five lines before scrolling vertically - [P.R 1336](https://github.com/PlayTazUO/TazUO/pull/1336) ([bittiez](https://github.com/bittiez))
+* ***Misc:*** Removed the legacy SQL settings database and its remaining one-time migrations now that all settings are stored in JSON - any existing `settings.db` file is left untouched and no longer used - [P.R 1335](https://github.com/PlayTazUO/TazUO/pull/1335) ([bittiez](https://github.com/bittiez))
+* ***Feature:*** The login screen's Edit settings window now has a Global scale slider you can adjust without logging in, and launching with `-resetglobalscale` resets the scale to 100% if the login screen becomes unusable - [P.R 1334](https://github.com/PlayTazUO/TazUO/pull/1334) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Gumps placed partly past the left or top edge of the window no longer crash the client on newer FNA builds - [P.R 1333](https://github.com/PlayTazUO/TazUO/pull/1333) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Lights no longer drift away from their source towards the edges of the game window when the screen shake effect is enabled, and they now move with the world while it shakes - [P.R 1332](https://github.com/PlayTazUO/TazUO/pull/1332) ([DavideRei](https://github.com/DavideRei))
+* ***Fix:*** Walking on a moving boat now carries you and your pending steps along smoothly instead of making your character jump back and forth or cutting off steps; other players, pets, and monsters on board stay in their deck positions with smooth boat movement on and off - [P.R 1330](https://github.com/PlayTazUO/TazUO/pull/1330) ([bittiez](https://github.com/bittiez))
+* ***Misc:*** Item property lists are now parsed in the background when they arrive and cached on the item, so tooltip overrides and grid highlight matching reuse them instead of rebuilding them on the main thread - [P.R 1331](https://github.com/PlayTazUO/TazUO/pull/1331) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Mount state is now derived from the item equipped on the mount layer instead of a separately stored reference, so deleting, replacing, or moving a mount can no longer leave a stale mount drawn or reported as equipped; dying mobiles no longer treat a corpse's mount as their own
+* ***Feature:*** EnhancedMap remote panic alerts now flash the world map red for one second when a player enters panic mode and draw a red line from you to that player while on the same map; a new `Toggle Self Panic` macro action broadcasts your own panic state to other players
+* ***Fix:*** Pathfinding now follows your always run setting
+
+## 12/23/26
+* ***Fix:*** House customization placement and support validation now handle teleporters under walls, lowered and short roofs, story-specific stair collisions, and floors on the entrance step row; committing a design with unsupported pieces names the first flagged piece while still asking the server to confirm - [P.R 1957](https://github.com/ClassicUO/ClassicUO/pull/1957) ([tr1age](https://github.com/tr1age))
+* ***Fix:*** House customization perimeter guides now only show on the active story along edges the selected wall can use, while remaining clickable - [P.R 1957](https://github.com/ClassicUO/ClassicUO/pull/1957) ([tr1age](https://github.com/tr1age))
+* ***Feature:*** Servers advertising the New Legacy seasonal graphics flag now show alternate seasonal tree art for spring, autumn, and winter, including snowy cedars and evergreen addons; pathfinding still collides with the original tree art so impassable trees never appear walkable - [P.R 1324](https://github.com/PlayTazUO/TazUO/pull/1324) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Logging in no longer crashes with `DirectoryNotFoundException` when a profile folder name ends with a space or dot, such as a custom profiles path ending in a space or a character name ending in a dot - the returned path is now normalized the same way Windows names the folder - [P.R 1323](https://github.com/PlayTazUO/TazUO/pull/1323) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Editing writable books no longer loses pages or lines when closing, pasting, undoing across pages, or receiving server updates, and text from one book no longer leaks into the next - [P.R 1325](https://github.com/PlayTazUO/TazUO/pull/1325) ([bittiez](https://github.com/bittiez))
+* ***Feature:*** Gump responses are no longer truncated after 239 characters, and servers can opt into text fields up to 4,096 characters with `longtext` or `longtextlines` on `textentrylimited` controls - [P.R 1325](https://github.com/PlayTazUO/TazUO/pull/1325) ([bittiez](https://github.com/bittiez))
+
+## 12/22/26
+* ***Feature:*** Grid containers can now be sorted by weight, heaviest first, from the sort button's menu - [P.R 1316](https://github.com/PlayTazUO/TazUO/pull/1316) ([DavideRei](https://github.com/DavideRei))
+* ***Feature:*** House customization now remembers per server whether you last used the classic gump or the modern window and reopens that one next time - [P.R 1319](https://github.com/PlayTazUO/TazUO/pull/1319) ([bittiez](https://github.com/bittiez))
+* ***Feature:*** Bulletin boards now have an alternative Myra window with a scrollable message list, read/reply/compose windows, and a button to switch between the classic gump and the modern window - the choice is remembered per server - [P.R 1319](https://github.com/PlayTazUO/TazUO/pull/1319) ([bittiez](https://github.com/bittiez))
+* ***Feature:*** The modern paperdoll's top-right menu now uses the standard context menu, so it follows your context menu scale setting and stays on screen - [P.R 1317](https://github.com/PlayTazUO/TazUO/pull/1317) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Auto resync on long pings no longer keeps attempting resyncs and printing "Possible connection hang, resync attempted" while the connection lost popup is showing - it now only runs while the socket is still connected - [P.R 1317](https://github.com/PlayTazUO/TazUO/pull/1317) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** UltimaLive hash queries no longer crash with a `NullReferenceException` when the map being hashed is missing its map, staidx, or statics files - [P.R 1317](https://github.com/PlayTazUO/TazUO/pull/1317) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** SQLite "disk I/O error" failures now quarantine and recreate the unusable database instead of crashing the client, matching the existing recovery for corrupt or unopenable databases - [P.R 1317](https://github.com/PlayTazUO/TazUO/pull/1317) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Truncated or corrupt `skills.mul`/`Skills.idx` entries no longer crash startup with `EndOfStreamException` - invalid index entries are skipped and oversized entries are clamped to the available file data - [P.R 1317](https://github.com/PlayTazUO/TazUO/pull/1317) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Character creation city selection no longer crashes with `IndexOutOfRangeException` when fewer than six maps are loaded, such as with custom `maps_layouts` - [P.R 1317](https://github.com/PlayTazUO/TazUO/pull/1317) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** On servers with encryption, the Last Target macro on a land or static tile now works every time instead of only the first - [P.R 1315](https://github.com/PlayTazUO/TazUO/pull/1315) ([DavideRei](https://github.com/DavideRei))
+* ***Fix:*** Gump archives with more than 65,536 entries (custom shards, up to 0x12000 as UOFiddler) are now loaded and shown - equipment whose paperdoll gump falls past 0xFFFF is drawn on the paperdoll, and Equipconv.def rules pointing to such gumps are no longer dropped. The standard client files are unaffected - [P.R 1219](https://github.com/PlayTazUO/TazUO/pull/1219) ([DavideRei](https://github.com/DavideRei))
+
+## 12/21/26
+* ***Feature:*** The options window now shows small orange `[G]`, `[S]`, and `[A]` badges beside global, server, and account settings so you can tell at a glance where each setting is saved - [P.R 1313](https://github.com/PlayTazUO/TazUO/pull/1313) ([bittiez](https://github.com/bittiez))
+* ***Fix:*** Hues from 3000 up that exist in the loaded `hues.mul` now display as themselves on items, mobiles and overhead messages instead of falling back to hue 1 (black) - [P.R 1312](https://github.com/PlayTazUO/TazUO/pull/1312) ([bittiez](https://github.com/bittiez))
+* ***Feature:*** The Legion API now has `API.GetClientGumps(typeFilter)` to list open client-side gumps as wrapped gump objects, with an optional case-insensitive partial match on the gump type name
+* ***Feature:*** Wrapped gumps now have `GetGumpType()` to get the underlying gump's type name
+
+## 12/20/26
+* ***Feature:*** Global, server, and account settings now reload in other running clients when one client saves them - [P.R 1307](https://github.com/PlayTazUO/TazUO/pull/1307) ([bittiez](https://github.com/bittiez))
+* ***Feature:*** `Gargoyles Only` is now in the grid highlight preconfigured properties list
+* ***Feature:*** The world map context menu has a new `Only show players on the same map as you` toggle (off by default) that hides party, guild and EnhancedMap players on other facets instead of showing them as edge-pinned gray dots
+* ***Feature:*** The world map's Names/Healthbars submenu has a new `Hide names outside the map view` toggle (off by default) that hides names for players and members pinned at the map edge
+
 ## 12/19/26
 * ***Fix:*** Map pins dragged while plotting a course are now sent to the server, so they keep their new position when the map is reopened - [P.R 1283](https://github.com/PlayTazUO/TazUO/pull/1283) ([DavideRei](https://github.com/DavideRei))
 

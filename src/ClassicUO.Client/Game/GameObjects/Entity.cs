@@ -53,6 +53,7 @@ namespace ClassicUO.Game.GameObjects
         public byte HitsPercentage;
         public bool IsClicked;
         public uint LastStepTime;
+        public ItemProperty OPL;
         public string Name { get
             {
                 return field;
@@ -94,21 +95,7 @@ namespace ClassicUO.Game.GameObjects
 
         public void FixHue(ushort hue)
         {
-            ushort fixedColor = (ushort) (hue & 0x3FFF);
-
-            if (fixedColor != 0)
-            {
-                if (fixedColor >= 0x0BB8)
-                {
-                    fixedColor = 1;
-                }
-
-                fixedColor |= (ushort) (hue & 0xC000);
-            }
-            else
-            {
-                fixedColor = (ushort) (hue & 0x8000);
-            }
+            ushort fixedColor = GetFixedHue(hue);
 
             // Don't clobber an active script highlight; refresh its restore baseline instead.
             if (OriginalHue.HasValue)
@@ -118,6 +105,32 @@ namespace ClassicUO.Game.GameObjects
             }
 
             Hue = fixedColor;
+        }
+
+        /// <summary>
+        /// Normalizes a wire hue the same way <see cref="FixHue"/> stores it, without mutating the entity.
+        /// </summary>
+        /// <param name="hue">Hue value from a packet.</param>
+        /// <returns>The normalized hue.</returns>
+        internal static ushort GetFixedHue(ushort hue)
+        {
+            ushort fixedColor = (ushort)(hue & 0x3FFF);
+
+            if (fixedColor != 0)
+            {
+                if (fixedColor > Client.Game.UO.FileManager.Hues.HuesCount)
+                {
+                    fixedColor = 1;
+                }
+
+                fixedColor |= (ushort)(hue & 0xC000);
+            }
+            else
+            {
+                fixedColor = (ushort)(hue & 0x8000);
+            }
+
+            return fixedColor;
         }
 
         public void UpdateHits(byte perc)
@@ -190,6 +203,11 @@ namespace ClassicUO.Game.GameObjects
 
             AnimIndex = 0;
             LastAnimationChangeTime = 0;
+
+            if (OPL?.Parsed != null)
+                OPL.Parsed.item = null;
+
+            OPL = null;
         }
 
         public Item FindItem(ushort graphic, ushort hue = 0xFFFF)

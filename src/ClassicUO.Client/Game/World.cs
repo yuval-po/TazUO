@@ -426,8 +426,6 @@ namespace ClassicUO.Game
             {
                 string lastChar = LastCharacterManager.GetLastCharacter(LoginScene.Account, ServerName);
                 ProfileManager.Load(ServerName, LoginScene.Account, lastChar, serial);
-                SoundFilterManager.MigrateLegacySqlSettings();
-                SeasonFilter.MigrateLegacySqlSettings();
             }
 
             if (Player != null)
@@ -486,6 +484,14 @@ namespace ClassicUO.Game
             return Math.Max(Math.Abs(obj.X - RangeSize.X), Math.Abs(obj.Y - RangeSize.Y)) > distance;
         }
         */
+
+        /// <summary>Cancel the deferred removal of <paramref name="serial"/> once the server places it again.</summary>
+        /// <param name="serial">Item serial the server has confirmed at a new location.</param>
+        public void ClearObjectToRemove(uint serial)
+        {
+            if (ObjectToRemove == serial)
+                ObjectToRemove = 0;
+        }
 
         public void Update()
         {
@@ -726,6 +732,7 @@ namespace ClassicUO.Game
 
             created = true;
             slot = Item.Create(this, serial);
+            OPL.AttachDetachedProperty(slot);
 
             if (++_itemsCreatedSinceLastGrow >= ITEM_BURST_GROW_THRESHOLD)
             {
@@ -750,6 +757,7 @@ namespace ClassicUO.Game
 
             created = true;
             slot = Mobile.Create(this, serial);
+            OPL.AttachDetachedProperty(slot);
             return slot;
         }
 
@@ -1099,6 +1107,7 @@ namespace ClassicUO.Game
             UIManager.GetGump<BaseHealthBarGump>(Player?.Serial)?.Dispose();
 
             ObjectToRemove = 0;
+            ItemMoveManager.Instance.Reset();
             LastObject = 0;
             Items.Clear();
             Mobiles.Clear();
